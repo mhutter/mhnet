@@ -14,7 +14,10 @@ in
 {
   age.secrets.silverbullet-env.file = ../secrets/silverbullet-env.age;
 
-  mhnet.proxy.hosts.${host}.upstream = "unix/${socketPath}";
+  mhnet.proxy.hosts.${host} = {
+    upstream = "unix/${socketPath}";
+    tailnetOnly = true;
+  };
   mhnet.notify.units = [ "silverbullet.service" ];
 
   systemd.tmpfiles.rules = [

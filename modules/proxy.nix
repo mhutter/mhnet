@@ -6,6 +6,15 @@
 }:
 let
   cfg = config.mhnet.proxy;
+  tailnet = config.mhnet.tailnet;
+
+  allowFrom =
+    host:
+    host.allowFrom
+    ++ lib.optionals host.tailnetOnly [
+      tailnet.prefixes.v4
+      tailnet.prefixes.v6
+    ];
 
   # ACME account key and every issued certificate. / is tmpfs, so this has to
   # live on ${persist}: otherwise Caddy re-issues on every boot and runs into
@@ -31,8 +40,8 @@ let
       # nothing proxies in front of rhea — put a Cloudflare orange cloud or a
       # tunnel there and every allowlist silently matches everyone. The fix
       # would be `trusted_proxies` in globalConfig plus the client_ip matcher.
-      lib.optional (host.allowFrom != [ ]) ''
-        @denied not remote_ip ${lib.concatStringsSep " " host.allowFrom}
+      lib.optional (allowFrom host != [ ]) ''
+        @denied not remote_ip ${lib.concatStringsSep " " (allowFrom host)}
         respond @denied 403
       ''
       ++ lib.optional (host.forwardAuth != null) ''
@@ -99,6 +108,18 @@ in
               list means public. Everything else gets a 403 — including the
               ACME HTTP-01 challenge's own path, which is served by Caddy
               before site routing and is therefore unaffected.
+            '';
+          };
+
+          tailnetOnly = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = ''
+              Restrict this host to the tailnet: adds `mhnet.tailnet.prefixes`
+              to {option}`allowFrom`, and services/headscale.nix answers the
+              hostname (and its aliases) with rhea's tailnet addresses for
+              tailnet clients. The public DNS record stays, so ACME HTTP-01
+              keeps working — see docs/headscale.md.
             '';
           };
 
@@ -169,6 +190,17 @@ in
   };
 
   config = lib.mkIf (cfg.hosts != { }) {
+    # Without the DNS override a tailnet client resolves the public address,
+    # arrives from its public IP, and gets nothing but the 403.
+    assertions = [
+      {
+        assertion =
+          lib.any (host: host.tailnetOnly) (lib.attrValues cfg.hosts)
+          -> tailnet.addresses.v4 != null && tailnet.addresses.v6 != null;
+        message = "mhnet.proxy.hosts.*.tailnetOnly requires mhnet.tailnet.addresses to be set.";
+      }
+    ];
+
     # Only the ACME contact address, as ACME_EMAIL=… — Caddy expands {$VAR} when
     # it parses the Caddyfile, so the address stays out of the nix store and out
     # of this public repository. systemd reads EnvironmentFile= as root before

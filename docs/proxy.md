@@ -22,6 +22,7 @@ allowlist would accept everyone.
 | `upstream`    | —       | `host:port`, or `unix//run/app/http.sock`         |
 | `aliases`     | `[ ]`   | extra hostnames on the same vhost and certificate |
 | `allowFrom`   | `[ ]`   | client IPs/CIDRs allowed in; empty means public   |
+| `tailnetOnly` | `false` | tailnet clients only, via split DNS               |
 | `forwardAuth` | `null`  | delegate authentication to an external service    |
 | `log`         | `true`  | write `/var/log/caddy/access-<host>.log`          |
 | `extraConfig` | `""`    | extra Caddyfile directives for this vhost         |
@@ -41,6 +42,22 @@ mhnet.proxy.hosts."private.mhnet.app" = {
 Everything else gets a bare 403. The ACME HTTP-01 challenge is answered before
 site routing, so renewals still work. Test with both `curl -4` and `curl -6` — a
 v4 allowlist without its v6 counterpart looks fine from one side only.
+
+## Tailnet-only hosts
+
+```nix
+mhnet.proxy.hosts."app.mhnet.app" = {
+  upstream = "127.0.0.1:8080";
+  tailnetOnly = true;
+};
+```
+
+Adds the tailnet ranges (`mhnet.tailnet.prefixes`) to `allowFrom`, and makes
+Headscale answer the name — aliases included — with rhea's tailnet address for
+tailnet clients. The public DNS record stays as it is, so HTTP-01 keeps working;
+off the tailnet the name resolves to the public address and gets the 403.
+Requires `mhnet.tailnet.addresses`; evaluation fails without it. How the DNS
+side works, and what a client needs for it: `docs/headscale.md`.
 
 ## Authentication
 

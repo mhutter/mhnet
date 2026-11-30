@@ -16,7 +16,8 @@ Systems should be low-maintenance — no manual intervention to stay up to date 
 and secure by default: automated updates, minimal permissions, regular backups.
 
 - dependencies (e.g. databases) co-located on the same system
-- exposing HTTP services via cloudflared -> no incoming connections required
+- exposing HTTP services: Caddy on rhea (`mhnet.proxy`), tailnet-only where
+  feasible; cloudflared is deprecated
 - lean setups: prefer built-in (e.g. sqlite) vs separate databases; prefer
   native installations vs containers
 - Ubuntu (the latest LTS release, currently 26.04 "Resolute Raccoon") is the
@@ -60,7 +61,7 @@ Secrets, inside direnv / `nix develop`: `agenix -e secrets/<name>.age`,
 - `secrets/*.age`, `agenix-rules.nix` — agenix; the age identity is the SSH host key.
 - `docs/` — shared by both halves: `bootstrap.md` (install, verification, disk
   replacement), `backup.md`, `monitoring.md`, `postgresql.md`, `proxy.md`,
-  `updates.md`, `cloudflared.md`, `firefly.md`, `kx-data.md`.
+  `headscale.md`, `updates.md`, `cloudflared.md`, `firefly.md`, `kx-data.md`.
 - `.github/workflows/update-lock.yml` — the weekly `flake.lock` bump, an
   allowlist of inputs; the AzerothCore ones are bumped by hand
   (`docs/updates.md`).
@@ -94,6 +95,12 @@ Secrets, inside direnv / `nix develop`: `agenix -e secrets/<name>.age`,
   xcaddy build behind a hand-maintained hash and would break the unattended
   lock bump, which is why OIDC goes through `forwardAuth` and there is no
   DNS-01. `docs/proxy.md`.
+- **Headscale / `tailnetOnly`** (`services/headscale.nix`, `modules/tailnet.nix`)
+  — `tailnetOnly = true` on a proxy host adds the tailnet ranges to `allowFrom`
+  and a Headscale split-DNS record pointing at rhea's tailnet address; public DNS
+  stays (HTTP-01). `hs.mhnet.dev` and pocket-id must stay public, or no node can
+  join. SSH to rhea runs over the tailnet; the Hetzner firewall blocks it
+  publicly. `docs/headscale.md`.
 - **`mhnet.notify`** (`modules/notify.nix`) — modules append unit names to
   `units` to get an `OnFailure=` Telegram push (`successUnits`: silent
   `OnSuccess=`). The hourly Healthchecks heartbeat is the dead-man switch and

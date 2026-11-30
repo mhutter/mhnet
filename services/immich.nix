@@ -14,7 +14,10 @@ let
 in
 {
   age.secrets.immichOauthClientSecret.file = ../secrets/immich-oauth-client-secret.age;
-  mhnet.proxy.hosts.${host}.upstream = "127.0.0.1:${toString cfg.port}";
+  mhnet.proxy.hosts.${host} = {
+    upstream = "127.0.0.1:${toString cfg.port}";
+    tailnetOnly = true;
+  };
   mhnet.notify.units = [
     "immich-machine-learning.service"
     "immich-server.service"

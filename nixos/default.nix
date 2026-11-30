@@ -16,10 +16,12 @@
     ../modules/backup.nix
     ../modules/notify.nix
     ../modules/proxy.nix
+    ../modules/tailnet.nix
 
     ## Services
     ../services/azerothcore.nix
     ../services/docspell.nix
+    ../services/headscale.nix
     ../services/immich.nix
     ../services/kx-data.nix
     ../services/languagetool.nix

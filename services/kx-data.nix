@@ -17,7 +17,10 @@ in
 {
   age.secrets.kx-data-env.file = ../secrets/kx-data-env.age;
 
-  mhnet.proxy.hosts.${host}.upstream = listenAddr;
+  mhnet.proxy.hosts.${host} = {
+    upstream = listenAddr;
+    tailnetOnly = true;
+  };
   mhnet.notify.units = [ "${name}.service" ];
 
   # Static, not DynamicUser: the data directory needs an owner that stays the

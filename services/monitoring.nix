@@ -80,7 +80,10 @@ in
       upstream = "127.0.0.1:${toString vlPort}";
       log = false;
     };
-    ${grafanaHost}.upstream = "127.0.0.1:${toString grafanaPort}";
+    ${grafanaHost} = {
+      upstream = "127.0.0.1:${toString grafanaPort}";
+      tailnetOnly = true;
+    };
   };
 
   mhnet.notify.units = [

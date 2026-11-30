@@ -5,7 +5,10 @@ in
 {
 
   age.secrets.nixServeSecretKey.file = ../secrets/nix-serve-secret-key.age;
-  mhnet.proxy.hosts."cache.mhnet.app".upstream = "127.0.0.1:${toString cfg.port}";
+  mhnet.proxy.hosts."cache.mhnet.app" = {
+    upstream = "127.0.0.1:${toString cfg.port}";
+    tailnetOnly = true;
+  };
   services.nix-serve = {
     enable = true;
     bindAddress = "127.0.0.1";

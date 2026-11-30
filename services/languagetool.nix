@@ -21,8 +21,10 @@ let
 
 in
 {
-  mhnet.proxy.hosts."lt.mhnet.app".upstream =
-    "127.0.0.1:${toString config.services.languagetool.port}";
+  mhnet.proxy.hosts."lt.mhnet.app" = {
+    upstream = "127.0.0.1:${toString config.services.languagetool.port}";
+    tailnetOnly = true;
+  };
   mhnet.notify.units = [ "languagetool.service" ];
 
   services.languagetool = {

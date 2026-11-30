@@ -18,6 +18,7 @@ in
   "secrets/caddy-env.age".publicKeys = hostRhea;
   "secrets/docspell-env.age".publicKeys = hostRhea;
   "secrets/grafana-secret-key.age".publicKeys = hostRhea;
+  "secrets/headscale-oidc-client-secret.age".publicKeys = hostRhea;
   "secrets/healthchecks-url.age".publicKeys = hostRhea;
   "secrets/immich-oauth-client-secret.age".publicKeys = hostRhea;
   "secrets/kx-data-env.age".publicKeys = hostRhea;

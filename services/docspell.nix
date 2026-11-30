@@ -102,7 +102,10 @@ in
   };
 
   mhnet.postgresql.apps.docspell.passwordFile = config.age.secrets.pg-docspell.path;
-  mhnet.proxy.hosts.${domain}.upstream = "127.0.0.1:${toString port}";
+  mhnet.proxy.hosts.${domain} = {
+    upstream = "127.0.0.1:${toString port}";
+    tailnetOnly = true;
+  };
   # A failed dependency does not put the dependent unit into the failed state,
   # so the renderer needs its own push.
   mhnet.notify.units = docspellUnits ++ [ "docspell-db-env.service" ];

@@ -6,10 +6,7 @@ let
 in
 {
   age.secrets.minifluxEnv.file = ../secrets/miniflux-env.age;
-  mhnet.proxy.hosts."${host}" = {
-    upstream = "unix/${socketPath}";
-    tailnetOnly = true;
-  };
+  mhnet.proxy.hosts."${host}".upstream = "unix/${socketPath}";
   mhnet.notify.units = [ "miniflux.service" ];
   # DB created by the services.miniflux module
 

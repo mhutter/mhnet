@@ -73,6 +73,14 @@ reboot. The workflow needs only the default `GITHUB_TOKEN`.
   deploy.
 - **Release upgrade** (26.05 → 26.11) is never automatic: bump `nixpkgs.url`,
   read the release notes, `just dry`, deploy and watch.
+- **`switch`/`boot` hangs** ("waiting for exclusive access to the Nix store",
+  or a root `nix-*` process stuck on `/nix/var/nix/db/big-lock`). A newer Nix
+  migrating the store database needs an exclusive lock; each nix-serve worker
+  keeps a nix-daemon connection open, and its daemon worker holds a shared lock
+  for as long as it lives. `systemctl stop nix-serve` releases them and the
+  rebuild continues; start it again afterwards. Seen on 26.05 → 26.11 (Nix
+  2.34 → 2.35); rare, and mostly with a release upgrade, but `nixos-upgrade`
+  would hang on it unattended.
 
 ## Garbage collection
 

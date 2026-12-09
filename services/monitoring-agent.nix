@@ -177,10 +177,10 @@ in
   # Logs live in VictoriaLogs for 90 days (services/monitoring.nix); locally the
   # journal only needs to cover recent history, early boot and VictoriaLogs
   # being down. The size cap is a safety net for a runaway unit.
-  services.journald.extraConfig = ''
-    MaxRetentionSec=14d
-    SystemMaxUse=1G
-  '';
+  services.journald.settings.Journal = {
+    MaxRetentionSec = "14d";
+    SystemMaxUse = "1G";
+  };
 
   ## Vector
   # A static user instead of the module's DynamicUser: the read positions in

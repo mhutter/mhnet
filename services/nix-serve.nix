@@ -1,6 +1,11 @@
 { config, pkgs, ... }:
 let
   cfg = config.services.nix-serve;
+  # Nix 2.35 (nixVersions.stable since 26.11) dropped the Perl bindings, and
+  # nixpkgs' nix-serve takes them with `or null`: it builds fine, then every
+  # worker dies on `use Nix::Config`. Build it against the last Nix that still
+  # ships them; the daemon it talks to stays on config.nix.package.
+  nix = pkgs.nixVersions.nix_2_34;
 in
 {
 
@@ -13,13 +18,16 @@ in
     enable = true;
     bindAddress = "127.0.0.1";
     secretKeyFile = config.age.secrets.nixServeSecretKey.path;
-    # upstream hardcodes "Priority: 30" in nix-serve.psgi, no option to configure it
-    package = pkgs.nix-serve.overrideAttrs (old: {
-      postPatch = ''
-        ${old.postPatch or ""}
-        substituteInPlace nix-serve.psgi --replace-fail 'Priority: 30' 'Priority: 50'
-      '';
-    });
+    # Fail the build, not the service, should the bindings go missing again.
+    package =
+      assert nix.libs ? nix-perl-bindings;
+      (pkgs.nix-serve.override { inherit nix; }).overrideAttrs (old: {
+        # upstream hardcodes "Priority: 30" in nix-serve.psgi, no option to configure it
+        postPatch = ''
+          ${old.postPatch or ""}
+          substituteInPlace nix-serve.psgi --replace-fail 'Priority: 30' 'Priority: 50'
+        '';
+      });
   };
 
   ## Hardening

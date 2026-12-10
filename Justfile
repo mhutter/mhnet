@@ -41,6 +41,16 @@ build: (rebuild "build")
 rebuild op: sync
     ssh -t -p {{ port }} {{ host }} 'sudo nixos-rebuild -L {{ op }} --flake {{ remote_dir }}#rhea --option abort-on-warn true --show-trace'
 
+## AzerothCore — on rhea, not started at boot
+
+# Start the authserver and worldserver (MySQL is pulled in as a dependency)
+ac-start:
+    ssh -t -p {{ port }} {{ host }} 'sudo systemctl start ac-authserver.service ac-worldserver.service'
+
+# Stop both servers — the worldserver first, saving the world (up to 5 min)
+ac-stop:
+    ssh -t -p {{ port }} {{ host }} 'sudo systemctl stop ac-worldserver.service ac-authserver.service'
+
 ## Ansible
 
 # Run the Bootstrap playbook with the minimum set of tasks

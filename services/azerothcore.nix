@@ -61,6 +61,13 @@ in
 
   environment.systemPackages = [ snapshot-acore-dbs ];
 
+  # On demand only (`just ac-start` / `just ac-stop`): the worldserver and its
+  # bots are heavy and idle most of the time. Not started at boot, and a
+  # switch leaves stopped units stopped. MySQL stays up: the nightly backup
+  # hook dumps through it.
+  systemd.services.ac-authserver.wantedBy = lib.mkForce [ ];
+  systemd.services.ac-worldserver.wantedBy = lib.mkForce [ ];
+
   systemd.tmpfiles.settings."10-mysql-snapshots".${snapshotDir}.d = {
     mode = "0700";
     user = "root";

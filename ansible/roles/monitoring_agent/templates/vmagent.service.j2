@@ -11,6 +11,9 @@ Wants=network-online.target
 [Service]
 User=vmagent
 EnvironmentFile=/etc/default/vmagent
+# The hub only accepts X25519MLKEM768 (modules/proxy.nix). Go supports it, but
+# Debian's build pins old GODEBUG defaults, which turn it off.
+Environment=GODEBUG=tlsmlkem=1
 ExecStart=/usr/bin/vmagent $ARGS
 Restart=on-failure
 RestartSec=5s

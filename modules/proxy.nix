@@ -36,14 +36,25 @@ let
       else
         "output discard";
     extraConfig = lib.concatStringsSep "\n" (
-      # remote_ip is the peer Caddy sees. That is the real client only because
-      # nothing proxies in front of rhea — put a Cloudflare orange cloud or a
-      # tunnel there and every allowlist silently matches everyone. The fix
-      # would be `trusted_proxies` in globalConfig plus the client_ip matcher.
-      lib.optional (allowFrom host != [ ]) ''
-        @denied not remote_ip ${lib.concatStringsSep " " (allowFrom host)}
-        respond @denied 403
-      ''
+      # Caddy has no global knob for this, so it is stamped on every vhost.
+      # Hybrid only: clients without X25519MLKEM768 cannot connect at all.
+      [
+        ''
+          tls {
+            protocols tls1.3 tls1.3
+            curves x25519mlkem768
+          }
+        ''
+      ]
+      ++
+        # remote_ip is the peer Caddy sees. That is the real client only because
+        # nothing proxies in front of rhea — put a Cloudflare orange cloud or a
+        # tunnel there and every allowlist silently matches everyone. The fix
+        # would be `trusted_proxies` in globalConfig plus the client_ip matcher.
+        lib.optional (allowFrom host != [ ]) ''
+          @denied not remote_ip ${lib.concatStringsSep " " (allowFrom host)}
+          respond @denied 403
+        ''
       ++ lib.optional (host.forwardAuth != null) ''
         forward_auth ${host.forwardAuth.upstream} {
           uri ${host.forwardAuth.uri}
